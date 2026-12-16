@@ -1,0 +1,228 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #F7F7F5;
+    color: #0F172A;
+  }
+
+  html.dark body {
+    background-color: #0B1120;
+    color: #F1F5F9;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .font-mono-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Official Sign in with Google button styling */
+.gsi-material-button {
+  -moz-user-select: none;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+  -webkit-appearance: none;
+  background-color: #ffffff;
+  background-image: none;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  box-sizing: border-box;
+  color: #0f172a;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  height: 36px;
+  letter-spacing: 0.1px;
+  outline: none;
+  overflow: hidden;
+  padding: 0 14px;
+  position: relative;
+  text-align: center;
+  transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1), border-color 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  vertical-align: middle;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.gsi-material-button:hover:not(:disabled) {
+  background-color: #f8fafc;
+  border-color: #94a3b8;
+}
+
+html.dark .gsi-material-button {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+html.dark .gsi-material-button:hover:not(:disabled) {
+  background-color: #334155;
+  border-color: #475569;
+}
+
+.gsi-material-button:focus-visible {
+  outline: 2px solid #0f766e;
+  outline-offset: 2px;
+}
+
+.gsi-material-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.gsi-material-button-content-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gsi-material-button-icon {
+  height: 16px;
+  width: 16px;
+  min-width: 16px;
+}
+
+/* Prose styling for AI Executive Briefs & Deep Research Reports */
+.executive-prose h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+  color: #0f172a;
+}
+
+.executive-prose h2 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-top: 1.1rem;
+  margin-bottom: 0.4rem;
+  color: #0f172a;
+}
+
+.executive-prose h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-top: 0.9rem;
+  margin-bottom: 0.3rem;
+  color: #1e293b;
+}
+
+.executive-prose p {
+  margin-bottom: 0.65rem;
+  line-height: 1.6;
+  color: #334155;
+}
+
+.executive-prose ul, .executive-prose ol {
+  margin-left: 1.25rem;
+  margin-bottom: 0.75rem;
+  color: #334155;
+}
+
+.executive-prose ul {
+  list-style-type: disc;
+}
+
+.executive-prose ol {
+  list-style-type: decimal;
+}
+
+.executive-prose li {
+  margin-bottom: 0.25rem;
+  line-height: 1.55;
+}
+
+.executive-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.85rem;
+}
+
+.executive-prose th, .executive-prose td {
+  border: 1px solid #e2e8f0;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+.executive-prose th {
+  background-color: #f8fafc;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.executive-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background-color: #f1f5f9;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+}
+
+.executive-prose a {
+  color: #0f766e;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+html.dark .executive-prose h1,
+html.dark .executive-prose h2 {
+  color: #f8fafc;
+}
+
+html.dark .executive-prose h3,
+html.dark .executive-prose strong {
+  color: #f1f5f9;
+}
+
+html.dark .executive-prose p,
+html.dark .executive-prose ul,
+html.dark .executive-prose ol,
+html.dark .executive-prose li {
+  color: #cbd5e1;
+}
+
+html.dark .executive-prose th,
+html.dark .executive-prose td {
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+html.dark .executive-prose th {
+  background-color: #1e293b;
+  color: #f1f5f9;
+}
+
+html.dark .executive-prose code {
+  background-color: #1e293b;
+  color: #e2e8f0;
+}
+
+html.dark .executive-prose a {
+  color: #2dd4bf;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

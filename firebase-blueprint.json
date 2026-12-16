@@ -1,0 +1,335 @@
+{
+  "entities": {
+    "BusinessProfile": {
+      "title": "BusinessProfile",
+      "description": "Private business entity profile and tax configuration owned by a single authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "companyName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "entityType": {
+          "type": "string",
+          "enum": ["proprietorship", "llp", "pvt_ltd", "partnership"]
+        },
+        "fiscalYear": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^FY [0-9]{4}-[0-9]{2}$"
+        },
+        "cashReserve": {
+          "type": "number"
+        },
+        "gstRegistered": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "companyName", "entityType", "fiscalYear", "cashReserve", "gstRegistered", "createdAt", "updatedAt"]
+    },
+    "LedgerTransaction": {
+      "title": "LedgerTransaction",
+      "description": "Financial ledger record representing business revenue or operating expense with GST and TDS calculations.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "counterparty": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "type": {
+          "type": "string",
+          "enum": ["revenue", "expense"]
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "amount": {
+          "type": "number"
+        },
+        "gstRate": {
+          "type": "number"
+        },
+        "gstAmount": {
+          "type": "number"
+        },
+        "tdsRate": {
+          "type": "number"
+        },
+        "tdsAmount": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["cleared", "pending", "reconciled"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "date", "description", "counterparty", "type", "category", "amount", "gstRate", "gstAmount", "tdsRate", "tdsAmount", "status", "createdAt", "updatedAt"]
+    },
+    "ItrFiling": {
+      "title": "ItrFiling",
+      "description": "Income Tax Return, GST, or TDS statutory filing record with regime and compliance status.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "assessmentYear": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "itrForm": {
+          "type": "string",
+          "enum": ["ITR-3", "ITR-4", "ITR-6", "GSTR-3B", "TDS-26Q"]
+        },
+        "regime": {
+          "type": "string",
+          "enum": ["new", "old", "corporate"]
+        },
+        "grossTurnover": {
+          "type": "number"
+        },
+        "totalExpenses": {
+          "type": "number"
+        },
+        "deductions": {
+          "type": "number"
+        },
+        "taxableIncome": {
+          "type": "number"
+        },
+        "estimatedTax": {
+          "type": "number"
+        },
+        "dueDate": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "in_review", "ready", "filed"]
+        },
+        "acknowledgementNo": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "caNotes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "assessmentYear", "itrForm", "regime", "grossTurnover", "totalExpenses", "deductions", "taxableIncome", "estimatedTax", "dueDate", "status", "createdAt", "updatedAt"]
+    },
+    "VaultDocument": {
+      "title": "VaultDocument",
+      "description": "Structured knowledge record extracted from uploaded internal business documents (PDF, DOCX, XLSX, PPTX).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "mimeType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "fileSizeBytes": {
+          "type": "number"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["financial_statement", "tax_filing", "contract", "board_deck", "invoice", "policy"]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "keyMetrics": {
+          "type": "array"
+        },
+        "riskFlags": {
+          "type": "array"
+        },
+        "extractedContent": {
+          "type": "string",
+          "maxLength": 12000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "fileName", "mimeType", "fileSizeBytes", "category", "summary", "keyMetrics", "riskFlags", "extractedContent", "createdAt", "updatedAt"]
+    },
+    "ResearchReport": {
+      "title": "ResearchReport",
+      "description": "Saved autonomous Deep Research executive brief and citations.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "interactionId": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "status": {
+          "type": "string",
+          "enum": ["completed", "failed"]
+        },
+        "reportMarkdown": {
+          "type": "string",
+          "maxLength": 40000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "topic", "interactionId", "status", "reportMarkdown", "createdAt", "updatedAt"]
+    },
+    "StrategicMemo": {
+      "title": "StrategicMemo",
+      "description": "Saved Virtual CEO & Chartered Accountant advisory memo.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "roleMode": {
+          "type": "string",
+          "enum": ["ceo", "ca", "dual"]
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "responseMarkdown": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "title", "roleMode", "prompt", "responseMarkdown", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/businessProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/BusinessProfile" },
+      "description": "Private business profile and cash reserve settings keyed by owner UID."
+    },
+    "/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/LedgerTransaction" },
+      "description": "User-owned business revenue and expense ledger entries."
+    },
+    "/itrFilings/{filingId}": {
+      "schema": { "$ref": "#/entities/ItrFiling" },
+      "description": "User-owned ITR, GST, and TDS compliance filing records."
+    },
+    "/vaultDocuments/{documentId}": {
+      "schema": { "$ref": "#/entities/VaultDocument" },
+      "description": "User-owned structured document knowledge records analyzed by Gemini."
+    },
+    "/researchReports/{reportId}": {
+      "schema": { "$ref": "#/entities/ResearchReport" },
+      "description": "User-owned autonomous deep research briefs."
+    },
+    "/strategicMemos/{memoId}": {
+      "schema": { "$ref": "#/entities/StrategicMemo" },
+      "description": "User-owned Virtual CEO and CA advisory memos."
+    }
+  }
+}

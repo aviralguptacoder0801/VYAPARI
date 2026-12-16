@@ -1,0 +1,326 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidStringArray(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 300));
+    }
+
+    // Entity Validation Blueprints (Synchronized with firebase-blueprint.json)
+    function isValidBusinessProfile(data) {
+      return data.keys().hasAll([
+        'ownerId', 'companyName', 'entityType', 'fiscalYear',
+        'cashReserve', 'gstRegistered', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'companyName', 'entityType', 'fiscalYear',
+        'cashReserve', 'gstRegistered', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.ownerId) &&
+      data.ownerId == request.auth.uid &&
+      isValidString(data.companyName, 1, 120) &&
+      data.entityType in ['proprietorship', 'llp', 'pvt_ltd', 'partnership'] &&
+      isValidString(data.fiscalYear, 7, 20) &&
+      data.fiscalYear.matches('^FY [0-9]{4}-[0-9]{2}$') &&
+      data.cashReserve is number && data.cashReserve >= 0 && data.cashReserve <= 1000000000000 &&
+      data.gstRegistered is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidTransaction(data) {
+      return data.keys().hasAll([
+        'ownerId', 'date', 'description', 'counterparty', 'type', 'category',
+        'amount', 'gstRate', 'gstAmount', 'tdsRate', 'tdsAmount', 'status',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'date', 'description', 'counterparty', 'type', 'category',
+        'amount', 'gstRate', 'gstAmount', 'tdsRate', 'tdsAmount', 'status',
+        'notes', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.ownerId) &&
+      data.ownerId == request.auth.uid &&
+      isValidString(data.date, 10, 20) &&
+      data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+      isValidString(data.description, 1, 200) &&
+      isValidString(data.counterparty, 1, 120) &&
+      data.type in ['revenue', 'expense'] &&
+      isValidString(data.category, 1, 60) &&
+      data.amount is number && data.amount > 0 && data.amount <= 100000000000 &&
+      data.gstRate is number && data.gstRate >= 0 && data.gstRate <= 28 &&
+      data.gstAmount is number && data.gstAmount >= 0 && data.gstAmount <= 100000000000 &&
+      data.tdsRate is number && data.tdsRate >= 0 && data.tdsRate <= 30 &&
+      data.tdsAmount is number && data.tdsAmount >= 0 && data.tdsAmount <= 100000000000 &&
+      data.status in ['cleared', 'pending', 'reconciled'] &&
+      (!('notes' in data) || isValidString(data.notes, 0, 500)) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidItrFiling(data) {
+      return data.keys().hasAll([
+        'ownerId', 'assessmentYear', 'itrForm', 'regime', 'grossTurnover',
+        'totalExpenses', 'deductions', 'taxableIncome', 'estimatedTax',
+        'dueDate', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'assessmentYear', 'itrForm', 'regime', 'grossTurnover',
+        'totalExpenses', 'deductions', 'taxableIncome', 'estimatedTax',
+        'dueDate', 'status', 'acknowledgementNo', 'caNotes',
+        'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.ownerId) &&
+      data.ownerId == request.auth.uid &&
+      isValidString(data.assessmentYear, 4, 20) &&
+      data.itrForm in ['ITR-3', 'ITR-4', 'ITR-6', 'GSTR-3B', 'TDS-26Q'] &&
+      data.regime in ['new', 'old', 'corporate'] &&
+      data.grossTurnover is number && data.grossTurnover >= 0 && data.grossTurnover <= 1000000000000 &&
+      data.totalExpenses is number && data.totalExpenses >= 0 && data.totalExpenses <= 1000000000000 &&
+      data.deductions is number && data.deductions >= 0 && data.deductions <= 100000000000 &&
+      data.taxableIncome is number && data.taxableIncome >= 0 && data.taxableIncome <= 1000000000000 &&
+      data.estimatedTax is number && data.estimatedTax >= 0 && data.estimatedTax <= 1000000000000 &&
+      isValidString(data.dueDate, 10, 20) &&
+      data.dueDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+      data.status in ['draft', 'in_review', 'ready', 'filed'] &&
+      (!('acknowledgementNo' in data) || isValidString(data.acknowledgementNo, 0, 64)) &&
+      (!('caNotes' in data) || isValidString(data.caNotes, 0, 1000)) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidVaultDocument(data) {
+      return data.keys().hasAll([
+        'ownerId', 'fileName', 'mimeType', 'fileSizeBytes', 'category',
+        'summary', 'keyMetrics', 'riskFlags', 'extractedContent',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'fileName', 'mimeType', 'fileSizeBytes', 'category',
+        'summary', 'keyMetrics', 'riskFlags', 'extractedContent',
+        'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.ownerId) &&
+      data.ownerId == request.auth.uid &&
+      isValidString(data.fileName, 1, 180) &&
+      isValidString(data.mimeType, 1, 120) &&
+      data.fileSizeBytes is number && data.fileSizeBytes >= 0 && data.fileSizeBytes <= 52428800 &&
+      data.category in ['financial_statement', 'tax_filing', 'contract', 'board_deck', 'invoice', 'policy'] &&
+      isValidString(data.summary, 1, 2000) &&
+      isValidStringArray(data.keyMetrics, 15) &&
+      isValidStringArray(data.riskFlags, 15) &&
+      isValidString(data.extractedContent, 0, 12000) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidResearchReport(data) {
+      return data.keys().hasAll([
+        'ownerId', 'topic', 'interactionId', 'status', 'reportMarkdown',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'topic', 'interactionId', 'status', 'reportMarkdown',
+        'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.ownerId) &&
+      data.ownerId == request.auth.uid &&
+      isValidString(data.topic, 1, 240) &&
+      isValidString(data.interactionId, 0, 160) &&
+      data.status in ['completed', 'failed'] &&
+      isValidString(data.reportMarkdown, 0, 40000) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidStrategicMemo(data) {
+      return data.keys().hasAll([
+        'ownerId', 'title', 'roleMode', 'prompt', 'responseMarkdown',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'title', 'roleMode', 'prompt', 'responseMarkdown',
+        'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.ownerId) &&
+      data.ownerId == request.auth.uid &&
+      isValidString(data.title, 1, 180) &&
+      data.roleMode in ['ceo', 'ca', 'dual'] &&
+      isValidString(data.prompt, 1, 2000) &&
+      isValidString(data.responseMarkdown, 1, 20000) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // 1. Business Profiles (PII-isolated, owner-only get/write, no list)
+    match /businessProfiles/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && userId == request.auth.uid;
+      allow list: if false;
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        userId == request.auth.uid &&
+        isValidBusinessProfile(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        userId == request.auth.uid &&
+        isValidBusinessProfile(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'companyName', 'entityType', 'fiscalYear', 'cashReserve', 'gstRegistered', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(userId) && userId == request.auth.uid;
+    }
+
+    // 2. Financial Ledger Transactions
+    match /transactions/{transactionId} {
+      allow get: if isSignedIn() && isValidId(transactionId) && resource.data.ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser() &&
+        isValidId(transactionId) &&
+        isValidTransaction(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(transactionId) &&
+        isValidTransaction(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'notes', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'date', 'description', 'counterparty', 'type', 'category',
+            'amount', 'gstRate', 'gstAmount', 'tdsRate', 'tdsAmount',
+            'status', 'notes', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedUser() && isValidId(transactionId) && existing().ownerId == request.auth.uid;
+    }
+
+    // 3. ITR & Statutory Compliance Filings (Terminal State Locked once 'filed')
+    match /itrFilings/{filingId} {
+      allow get: if isSignedIn() && isValidId(filingId) && resource.data.ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser() &&
+        isValidId(filingId) &&
+        isValidItrFiling(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(filingId) &&
+        isValidItrFiling(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        existing().status != 'filed' &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'acknowledgementNo', 'caNotes', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'regime', 'grossTurnover', 'totalExpenses', 'deductions',
+            'taxableIncome', 'estimatedTax', 'dueDate', 'status',
+            'acknowledgementNo', 'caNotes', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedUser() && isValidId(filingId) && existing().ownerId == request.auth.uid && existing().status != 'filed';
+    }
+
+    // 4. Internal Document Vault (Structured Gemini Extractions)
+    match /vaultDocuments/{documentId} {
+      allow get: if isSignedIn() && isValidId(documentId) && resource.data.ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser() &&
+        isValidId(documentId) &&
+        isValidVaultDocument(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(documentId) &&
+        isValidVaultDocument(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'category', 'summary', 'keyMetrics', 'riskFlags', 'extractedContent', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(documentId) && existing().ownerId == request.auth.uid;
+    }
+
+    // 5. Autonomous Deep Research Reports
+    match /researchReports/{reportId} {
+      allow get: if isSignedIn() && isValidId(reportId) && resource.data.ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser() &&
+        isValidId(reportId) &&
+        isValidResearchReport(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(reportId) &&
+        isValidResearchReport(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reportMarkdown', 'updatedAt']);
+      allow delete: if isVerifiedUser() && isValidId(reportId) && existing().ownerId == request.auth.uid;
+    }
+
+    // 6. Saved Virtual CEO & CA Strategic Memos
+    match /strategicMemos/{memoId} {
+      allow get: if isSignedIn() && isValidId(memoId) && resource.data.ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser() &&
+        isValidId(memoId) &&
+        isValidStrategicMemo(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(memoId) &&
+        isValidStrategicMemo(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'responseMarkdown', 'updatedAt']);
+      allow delete: if isVerifiedUser() && isValidId(memoId) && existing().ownerId == request.auth.uid;
+    }
+  }
+}

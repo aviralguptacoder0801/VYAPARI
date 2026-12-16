@@ -1,0 +1,6 @@
+{
+  "name": "Sovereign Ledger",
+  "description": "Virtual CEO and Chartered Accountant command workspace managing business finances, real-time internal document intelligence, ITR filings, Gmail correspondence, deep web research, editable boardroom visuals, and live voice advisory.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
